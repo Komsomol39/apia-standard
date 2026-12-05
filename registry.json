@@ -1,8 +1,8 @@
 {
   "_meta": {
     "version": "1.0",
-    "generated": "2026-06-17",
-    "total": 260,
+    "generated": "2026-12-05",
+    "total": 261,
     "categories": {
       "ai": 25,
       "ai_media": 15,
@@ -19,7 +19,7 @@
       "legal": 7,
       "logistics": 5,
       "maps": 14,
-      "media": 15,
+      "media": 16,
       "nlp": 6,
       "productivity": 5,
       "real_estate": 6,
@@ -12170,6 +12170,87 @@
       ],
       "manifest_path": "manifests/typeform/apia.json",
       "manifest_url": "https://raw.githubusercontent.com/Komsomol39/apia-standard/main/manifests/typeform/apia.json",
+      "capabilities_count": 5
+    },
+    {
+      "id": "typematchup",
+      "name": "TypeMatchup",
+      "description_for_ai": "Use these read-only tools to look up Pokémon by name and calculate attack effectiveness, weaknesses, resistances and immunities for one or two defending types.",
+      "category": "media",
+      "geo": [
+        "GLOBAL"
+      ],
+      "language": "en",
+      "url": "https://www.typematchup.org/",
+      "docs": "https://www.typematchup.org/openapi.json",
+      "api_base": "https://www.typematchup.org/api/mcp",
+      "auth_type": "none",
+      "anonymous_access": true,
+      "cost": "Free",
+      "agent_hints": {
+        "request": "Send a JSON-RPC tools/call with params.name equal to the capability id and params.arguments containing its input fields. Set Content-Type: application/json and Accept: application/json, text/event-stream.",
+        "pagination": "These five calls have no pagination.",
+        "rate_limits": "No published numeric quota; honor HTTP 429 and Retry-After when present."
+      },
+      "capabilities": [
+        {
+          "id": "list_types",
+          "description_for_ai": "List all 18 Pokemon types with a short description of each.",
+          "intent": [
+            "What are the eighteen Pokémon types?",
+            "List the types in the type chart"
+          ],
+          "endpoint": "POST https://www.typematchup.org/api/mcp",
+          "realtime": false,
+          "requires_auth": false
+        },
+        {
+          "id": "get_offensive_profile",
+          "description_for_ai": "What a given attacking type is super effective against, not very effective against, and has no effect on.",
+          "intent": [
+            "Which types resist Ice attacks?",
+            "What does an attacking type hit super effectively?"
+          ],
+          "endpoint": "POST https://www.typematchup.org/api/mcp",
+          "realtime": false,
+          "requires_auth": false
+        },
+        {
+          "id": "get_defensive_profile",
+          "description_for_ai": "Weaknesses, resistances and immunities for a single type or a dual type combination.",
+          "intent": [
+            "Which attacks threaten a dual-type defender?",
+            "Find resistances and immunities for a type combination"
+          ],
+          "endpoint": "POST https://www.typematchup.org/api/mcp",
+          "realtime": false,
+          "requires_auth": false
+        },
+        {
+          "id": "calculate_matchup",
+          "description_for_ai": "Damage multiplier when an attacking type hits one or two defending types. Returns 0x, 0.25x, 0.5x, 1x, 2x or 4x.",
+          "intent": [
+            "How effective is Ice against Dragon and Ground?",
+            "Calculate an attack type multiplier"
+          ],
+          "endpoint": "POST https://www.typematchup.org/api/mcp",
+          "realtime": false,
+          "requires_auth": false
+        },
+        {
+          "id": "lookup_pokemon",
+          "description_for_ai": "Look up a Pokemon by name and return its types, generation, abilities and base stats.",
+          "intent": [
+            "What types does Garchomp have?",
+            "Look up a Pokémon by name"
+          ],
+          "endpoint": "POST https://www.typematchup.org/api/mcp",
+          "realtime": false,
+          "requires_auth": false
+        }
+      ],
+      "manifest_path": "manifests/typematchup/apia.json",
+      "manifest_url": "https://raw.githubusercontent.com/Komsomol39/apia-standard/main/manifests/typematchup/apia.json",
       "capabilities_count": 5
     },
     {

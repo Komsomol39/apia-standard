@@ -1,0 +1,246 @@
+{
+  "apia": "1.0",
+  "service": {
+    "id": "typematchup",
+    "name": "TypeMatchup",
+    "description_for_ai": "Use these read-only tools to look up Pokémon by name and calculate attack effectiveness, weaknesses, resistances and immunities for one or two defending types.",
+    "category": "media",
+    "geo": [
+      "GLOBAL"
+    ],
+    "language": "en",
+    "url": "https://www.typematchup.org/",
+    "docs": "https://www.typematchup.org/openapi.json",
+    "api_base": "https://www.typematchup.org/api/mcp"
+  },
+  "auth": {
+    "type": "none",
+    "anonymous_access": true,
+    "cost": "Free",
+    "how_to_get": "No account or key is required."
+  },
+  "capabilities": [
+    {
+      "id": "list_types",
+      "description_for_ai": "List all 18 Pokemon types with a short description of each.",
+      "intent": [
+        "What are the eighteen Pokémon types?",
+        "List the types in the type chart"
+      ],
+      "endpoint": "POST https://www.typematchup.org/api/mcp",
+      "input": {},
+      "output": {
+        "type": "object",
+        "fields": [
+          "result.structuredContent.count",
+          "result.structuredContent.types"
+        ]
+      },
+      "realtime": false,
+      "requires_auth": false,
+      "example_request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "list_types",
+          "arguments": {}
+        }
+      }
+    },
+    {
+      "id": "get_offensive_profile",
+      "description_for_ai": "What a given attacking type is super effective against, not very effective against, and has no effect on.",
+      "intent": [
+        "Which types resist Ice attacks?",
+        "What does an attacking type hit super effectively?"
+      ],
+      "endpoint": "POST https://www.typematchup.org/api/mcp",
+      "input": {
+        "type": {
+          "type": "string",
+          "description": "Attacking type id, e.g. \"fire\".",
+          "required": true
+        }
+      },
+      "output": {
+        "type": "object",
+        "fields": [
+          "result.structuredContent.attackingType",
+          "result.structuredContent.attackingTypeName",
+          "result.structuredContent.superEffective",
+          "result.structuredContent.notVeryEffective",
+          "result.structuredContent.noEffect"
+        ]
+      },
+      "realtime": false,
+      "requires_auth": false,
+      "example_request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "get_offensive_profile",
+          "arguments": {
+            "type": "ice"
+          }
+        }
+      }
+    },
+    {
+      "id": "get_defensive_profile",
+      "description_for_ai": "Weaknesses, resistances and immunities for a single type or a dual type combination.",
+      "intent": [
+        "Which attacks threaten a dual-type defender?",
+        "Find resistances and immunities for a type combination"
+      ],
+      "endpoint": "POST https://www.typematchup.org/api/mcp",
+      "input": {
+        "type": {
+          "type": "string",
+          "description": "First defending type id, e.g. \"water\".",
+          "required": true
+        },
+        "type2": {
+          "type": "string",
+          "description": "Optional second defending type id, e.g. \"ground\".",
+          "required": false
+        }
+      },
+      "output": {
+        "type": "object",
+        "fields": [
+          "result.structuredContent.defendingTypes",
+          "result.structuredContent.defendingTypeNames",
+          "result.structuredContent.quadrupleWeak",
+          "result.structuredContent.doubleWeak",
+          "result.structuredContent.normal",
+          "result.structuredContent.doubleResist",
+          "result.structuredContent.quadrupleResist",
+          "result.structuredContent.immune"
+        ]
+      },
+      "realtime": false,
+      "requires_auth": false,
+      "example_request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "get_defensive_profile",
+          "arguments": {
+            "type": "dragon",
+            "type2": "ground"
+          }
+        }
+      }
+    },
+    {
+      "id": "calculate_matchup",
+      "description_for_ai": "Damage multiplier when an attacking type hits one or two defending types. Returns 0x, 0.25x, 0.5x, 1x, 2x or 4x.",
+      "intent": [
+        "How effective is Ice against Dragon and Ground?",
+        "Calculate an attack type multiplier"
+      ],
+      "endpoint": "POST https://www.typematchup.org/api/mcp",
+      "input": {
+        "attacking": {
+          "type": "string",
+          "description": "Attacking type id, e.g. \"ice\".",
+          "required": true
+        },
+        "defending": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "One or two defending type ids, e.g. [\"dragon\", \"flying\"].",
+          "minItems": 1,
+          "maxItems": 2,
+          "required": true
+        }
+      },
+      "output": {
+        "type": "object",
+        "fields": [
+          "result.structuredContent.attackingType",
+          "result.structuredContent.attackingTypeName",
+          "result.structuredContent.defendingTypes",
+          "result.structuredContent.defendingTypeNames",
+          "result.structuredContent.multiplier",
+          "result.structuredContent.displayMultiplier",
+          "result.structuredContent.effectiveness"
+        ]
+      },
+      "realtime": false,
+      "requires_auth": false,
+      "example_request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "calculate_matchup",
+          "arguments": {
+            "attacking": "ice",
+            "defending": [
+              "dragon",
+              "ground"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "lookup_pokemon",
+      "description_for_ai": "Look up a Pokemon by name and return its types, generation, abilities and base stats.",
+      "intent": [
+        "What types does Garchomp have?",
+        "Look up a Pokémon by name"
+      ],
+      "endpoint": "POST https://www.typematchup.org/api/mcp",
+      "input": {
+        "name": {
+          "type": "string",
+          "description": "Pokemon name, e.g. \"Charizard\".",
+          "required": true
+        }
+      },
+      "output": {
+        "type": "object",
+        "fields": [
+          "result.structuredContent.found",
+          "result.structuredContent.id",
+          "result.structuredContent.name",
+          "result.structuredContent.types",
+          "result.structuredContent.typeNames",
+          "result.structuredContent.generation",
+          "result.structuredContent.category",
+          "result.structuredContent.abilities"
+        ]
+      },
+      "realtime": false,
+      "requires_auth": false,
+      "example_request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "lookup_pokemon",
+          "arguments": {
+            "name": "garchomp"
+          }
+        }
+      }
+    }
+  ],
+  "agent_hints": {
+    "request": "Send a JSON-RPC tools/call with params.name equal to the capability id and params.arguments containing its input fields. Set Content-Type: application/json and Accept: application/json, text/event-stream.",
+    "pagination": "These five calls have no pagination.",
+    "rate_limits": "No published numeric quota; honor HTTP 429 and Retry-After when present."
+  },
+  "meta": {
+    "apia_version": "1.0",
+    "manifest_author": "TypeMatchup",
+    "last_verified": "2026-12-05"
+  }
+}
