@@ -1,0 +1,171 @@
+{
+  "apia": "1.0",
+  "service": {
+    "id": "giky-api",
+    "name": "Giky API",
+    "description_for_ai": "Inspect public image and video generation metadata and price configurations, then monitor existing tasks on the authenticated account. Generation is billed through prepaid credits.",
+    "url": "https://gikyapi.com",
+    "api_base": "https://gikyapi.com",
+    "category": "ai_media",
+    "geo": [
+      "GLOBAL"
+    ],
+    "language": "en",
+    "docs": "https://gikyapi.com/docs/"
+  },
+  "auth": {
+    "type": "bearer_token",
+    "anonymous_access": true,
+    "anonymous_capabilities": [
+      "inspect_video_model_catalog"
+    ],
+    "anonymous_limits": "Public catalog rate limits are not documented.",
+    "header": "Authorization: Bearer <GIKY_API_KEY>",
+    "how_to_get": "Obtain an account API key through the official documentation at https://gikyapi.com/docs/. Keep it in server-side secret storage.",
+    "cost": "The model catalog is free to read. Generation uses prepaid credits and is billed per published model configuration."
+  },
+  "capabilities": [
+    {
+      "id": "inspect_video_model_catalog",
+      "description_for_ai": "Read public model slugs, supported operations, input schemas and published USD rates before selecting a video generation configuration.",
+      "intent": [
+        "inspect Giky video model input parameters",
+        "check Giky published video prices and model slugs"
+      ],
+      "endpoint": "GET https://gikyapi.com/api/catalog",
+      "output": {
+        "type": "model_catalog",
+        "fields": [
+          "currency",
+          "models[].slug",
+          "models[].parameters",
+          "models[].prices"
+        ]
+      },
+      "realtime": true,
+      "requires_auth": false
+    },
+    {
+      "id": "read_credit_balance",
+      "description_for_ai": "Read the available prepaid balance of the authenticated Giky account without creating a task or topping up the account.",
+      "intent": [
+        "read my Giky API credit balance",
+        "check available Giky generation budget"
+      ],
+      "endpoint": "GET https://gikyapi.com/v1/balance",
+      "output": {
+        "type": "account_balance",
+        "fields": [
+          "currency",
+          "usd",
+          "credits"
+        ]
+      },
+      "realtime": true,
+      "requires_auth": true
+    },
+    {
+      "id": "list_generation_tasks",
+      "description_for_ai": "Read existing generation tasks in newest-first order for the authenticated account, with an optional cursor for older tasks.",
+      "intent": [
+        "list my recent Giky video jobs",
+        "load older Giky video tasks"
+      ],
+      "endpoint": "GET https://gikyapi.com/v1/tasks",
+      "output": {
+        "type": "task_page",
+        "fields": [
+          "data[].id",
+          "data[].model",
+          "data[].status",
+          "next_cursor"
+        ]
+      },
+      "realtime": true,
+      "requires_auth": true,
+      "input": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "required": false
+        },
+        "before": {
+          "type": "string",
+          "format": "uuid",
+          "required": false,
+          "description": "Previous response next_cursor."
+        }
+      }
+    },
+    {
+      "id": "get_generation_task",
+      "description_for_ai": "Read the current state of an existing task and return result file URLs once it succeeds. A pending or review state does not identify a failed charge.",
+      "intent": [
+        "check one Giky generation task",
+        "read completed Giky video task output URLs"
+      ],
+      "endpoint": "GET https://gikyapi.com/v1/tasks/{id}",
+      "output": {
+        "type": "task_status",
+        "fields": [
+          "id",
+          "status",
+          "outputs",
+          "error_code"
+        ]
+      },
+      "realtime": true,
+      "requires_auth": true,
+      "input": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "required": true,
+          "description": "Task ID already created on the same account."
+        }
+      },
+      "rate_limit": "Allow at least five seconds between polling attempts and respect the Retry-After header."
+    },
+    {
+      "id": "list_callback_deliveries",
+      "description_for_ai": "Read callback delivery states and retry details for an existing task without revealing destination credentials.",
+      "intent": [
+        "inspect Giky webhook delivery state",
+        "review Giky task callback retries"
+      ],
+      "endpoint": "GET https://gikyapi.com/v1/tasks/{id}/events",
+      "output": {
+        "type": "delivery_list",
+        "fields": [
+          "data[].id",
+          "data[].event_type",
+          "data[].state"
+        ]
+      },
+      "realtime": true,
+      "requires_auth": true,
+      "input": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "required": true,
+          "description": "Task ID already created on the same account."
+        }
+      }
+    }
+  ],
+  "agent_hints": {
+    "catalog": "The public GET is sufficient for a capabilities or estimate step. Check the exact operation and configuration before quoting a rate.",
+    "pagination": "Use next_cursor as before for older task-list pages. The task list is descending by creation time and task ID.",
+    "cost": "The five listed calls are reads. An API operation that creates a generation task can spend prepaid credits. Ask for approval before a generation submission.",
+    "verification": "The public catalog was fetched without credentials. Details for the authenticated reads were checked against the provider's published OpenAPI on 2026-12-06. No authenticated task operations or paid generation were run."
+  },
+  "meta": {
+    "apia_version": "1.0",
+    "manifest_author": "Giky API project",
+    "last_verified": "2026-12-06",
+    "completeness": "partial"
+  }
+}
