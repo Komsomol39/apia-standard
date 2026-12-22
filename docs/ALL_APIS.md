@@ -64,6 +64,7 @@
 - NightCafe API
 - Leonardo.ai API
 - OpenRouter (AI aggregator)
+- [Vooqi / 伍六七API](https://vooqi.xyz/) (hosted multi-model API relay; [OpenAI-compatible, Anthropic Messages and Gemini interfaces](https://vooqi.xyz/docs/); model access varies by key group)
 - LiteLLM (AI proxy)
 - Portkey AI (AI gateway)
 - LangChain API
@@ -2020,6 +2021,6 @@
 
 ---
 
-**Total listed: 1945 APIs**
+**Total listed: 1946 APIs**
 
 *This list is a starting point — thousands more exist. Help us document them all.*
